@@ -11,3 +11,13 @@ export interface ProductModelInterface extends Document {
   category: ProductCategory;
   stocks?: number;
 }
+
+export interface ProductQueryInterface {
+  category?: string;
+  search?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  sort?: string;
+  page: number;
+  limit: number;
+}
