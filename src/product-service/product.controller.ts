@@ -23,9 +23,24 @@ export const createProduct = async (req: SessionRequest, res: Response) => {
   }
 };
 
-export const getAllProducts = async (_req: Request, res: Response) => {
+export const getAllProducts = async (req: Request, res: Response) => {
   try {
-    const result = await productService.getAllProducts();
+    const query = {
+      category: req.query.category as string,
+      minPrice:
+        req.query.minPrice !== undefined
+          ? Number(req.query.minPrice)
+          : undefined,
+      maxPrice:
+        req.query.maxPrice !== undefined
+          ? Number(req.query.maxPrice)
+          : undefined,
+      sort: req.query.sort as string,
+      page: Number(req.query.page) || 1,
+      limit: Number(req.query.limit) || 12,
+    };
+
+    const result = await productService.getAllProducts(query);
     res.status(200).json({ ...result, success: true });
   } catch (error) {
     if (error instanceof Error) {
