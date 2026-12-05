@@ -9,10 +9,19 @@ export const createProduct = async (req: SessionRequest, res: Response) => {
       res.status(401).json({ message: "Unauthorized", success: false });
       return;
     }
+    console.log(req.files);
+    if (!Array.isArray(req.files) || req.files.length === 0) {
+      res
+        .status(400)
+        .json({ message: "Add Atleast one Product image", success: false });
+      return;
+    }
+    const images = req.files.map((file) => file.filename);
+    const payload = { ...req.body, images };
 
     const result = await productService.createProduct(
       userId.toString(),
-      req.body,
+      payload,
     );
 
     res.status(200).json({ ...result, success: true });
@@ -93,6 +102,72 @@ export const searchProductByKeyword = async (
     const result = await productService.searchProductByKeyword(
       keyword as string,
     );
+    res.status(200).json({ ...result, success: true });
+  } catch (error) {
+    if (error instanceof Error) {
+      res.status(500).json({ message: error.message, success: false });
+    }
+  }
+};
+
+export const updateProduct = async (req: SessionRequest, res: Response) => {
+  try {
+    const userId = req.session?.id;
+    if (!userId) {
+      res.status(401).json({ message: "Unauthorized", success: false });
+      return;
+    }
+    const { productId } = req.params;
+    const files = Array.isArray(req.files) ? req.files : [];
+
+    const result = await productService.updateProduct(
+      userId.toString(),
+      productId.toString(),
+      req.body,
+      files.map((file) => file.filename),
+    );
+    res.status(200).json({ ...result, success: true });
+  } catch (error) {
+    if (error instanceof Error) {
+      res.status(500).json({ message: error.message, success: false });
+    }
+  }
+};
+
+export const updateProductStock = async (
+  req: SessionRequest,
+  res: Response,
+) => {
+  try {
+    const userId = req.session?.id;
+    if (!userId) {
+      res.status(401).json({ message: "Unauthorized", success: false });
+      return;
+    }
+    const payload = req.body;
+    const { productId } = req.params;
+    const result = await productService.updateProductStock(
+      productId.toString(),
+      payload,
+    );
+    res.status(200).json({ ...result, success: true });
+  } catch (error) {
+    if (error instanceof Error) {
+      res.status(500).json({ message: error.message, success: false });
+    }
+  }
+};
+
+export const deleteProduct = async (req: SessionRequest, res: Response) => {
+  try {
+    const userId = req.session?.id;
+    if (!userId) {
+      res.status(401).json({ message: "Unauthorized", success: false });
+      return;
+    }
+
+    const { productId } = req.params;
+    const result = await productService.deleteProduct(productId.toString());
     res.status(200).json({ ...result, success: true });
   } catch (error) {
     if (error instanceof Error) {

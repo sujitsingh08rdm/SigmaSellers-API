@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { z, ZodType } from "zod";
 import { SessionRequest } from "../auth-service/auth.interface";
 import jwt from "jsonwebtoken";
+import multer from "multer";
 
 // Validate request bodies before they reach the controller.
 export const DtoMiddleware =
@@ -9,10 +10,13 @@ export const DtoMiddleware =
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
+      const errors = z.flattenError(result.error).fieldErrors;
+      const firstError = result.error.issues[0]?.message;
+
       res.status(400).json({
         success: false,
-        message: "Please check the submitted fields",
-        errors: z.flattenError(result.error).fieldErrors,
+        message: firstError || "Please check the submitted fields",
+        errors,
       });
       return;
     }
@@ -43,6 +47,7 @@ export const authMiddleware = async (
       id: payload.id,
       email: payload.email,
       name: payload.name,
+      role: payload.role,
     };
     next();
   } catch (error) {
@@ -51,3 +56,12 @@ export const authMiddleware = async (
     }
   }
 };
+
+const storage = multer.diskStorage({
+  destination: "uploads/",
+  filename: (_req, file, cb) => {
+    cb(null, `${Date.now()}-${file.originalname}`);
+  },
+});
+
+export const upload = multer({ storage });

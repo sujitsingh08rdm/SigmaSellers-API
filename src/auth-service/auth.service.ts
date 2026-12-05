@@ -10,7 +10,12 @@ const REFRESH_TOKEN_MILLISECONDS = 7 * 24 * 60 * 60 * 1000;
 
 const createAccessToken = (user: SessionPayloadInterface) => {
   return jwt.sign(
-    { id: user.id.toString(), name: user.name, email: user.email },
+    {
+      id: user.id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
     process.env.AUTH_SECRET!,
     { expiresIn: ACCESS_TOKEN_SECONDS },
   );
@@ -18,10 +23,13 @@ const createAccessToken = (user: SessionPayloadInterface) => {
 
 const createRefreshToken = () => randomUUID();
 
-const toSession = (user: InstanceType<typeof AuthModel>): SessionPayloadInterface => ({
+const toSession = (
+  user: InstanceType<typeof AuthModel>,
+): SessionPayloadInterface => ({
   id: user._id,
   name: user.name,
   email: user.email,
+  role: user.role,
 });
 
 export const signup = async (body: SignupDto) => {
@@ -55,7 +63,9 @@ const issueTokens = async (user: InstanceType<typeof AuthModel>) => {
   const refreshToken = createRefreshToken();
 
   user.refreshToken = refreshToken;
-  user.refreshTokenExpiresAt = new Date(Date.now() + REFRESH_TOKEN_MILLISECONDS);
+  user.refreshTokenExpiresAt = new Date(
+    Date.now() + REFRESH_TOKEN_MILLISECONDS,
+  );
   await user.save();
 
   return { accessToken, refreshToken, user: toSession(user) };
@@ -84,6 +94,7 @@ export const getUserFromAccessToken = (token: string) => {
     id: String(payload.id),
     name: String(payload.name),
     email: String(payload.email),
+    role: String(payload.role),
   };
 };
 

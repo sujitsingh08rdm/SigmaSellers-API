@@ -5,7 +5,14 @@ import { AuthModelInterface } from "./auth.interface";
 const schema = new Schema<AuthModelInterface>(
   {
     name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    role: { type: String },
     password: { type: String, required: true },
     refreshToken: { type: String, default: null },
     refreshTokenExpiresAt: { type: Date, default: null },

@@ -1,14 +1,25 @@
 import { Router } from "express";
 import {
   createProduct,
+  deleteProduct,
   findProductById,
   getAllProducts,
   getOwnerProducts,
   productHealth,
   searchProductByKeyword,
+  updateProduct,
+  updateProductStock,
 } from "./product.controller";
-import { authMiddleware, DtoMiddleware } from "../middleware/global.middleware";
-import { createProductDtoSchema } from "./product.dto";
+import {
+  authMiddleware,
+  DtoMiddleware,
+  upload,
+} from "../middleware/global.middleware";
+import {
+  createProductDtoSchema,
+  updateProductDtoSchema,
+  updateProductStockDtoSchema,
+} from "./product.dto";
 
 const ProductRouter = Router();
 
@@ -19,9 +30,24 @@ ProductRouter.get("/search", searchProductByKeyword);
 ProductRouter.post(
   "/create",
   authMiddleware,
+  upload.array("images"),
   DtoMiddleware(createProductDtoSchema),
   createProduct,
 );
 ProductRouter.get("/:productId", findProductById);
+ProductRouter.put(
+  "/:productId",
+  authMiddleware,
+  upload.array("images"),
+  DtoMiddleware(updateProductDtoSchema),
+  updateProduct,
+);
+ProductRouter.put(
+  "/:productId/stock",
+  authMiddleware,
+  DtoMiddleware(updateProductStockDtoSchema),
+  updateProductStock,
+);
+ProductRouter.delete("/:productId/delete", authMiddleware, deleteProduct);
 
 export default ProductRouter;

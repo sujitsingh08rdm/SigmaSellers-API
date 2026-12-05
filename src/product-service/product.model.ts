@@ -1,4 +1,4 @@
-import { model, Schema, Types } from "mongoose";
+import { model, Schema } from "mongoose";
 import { ProductCategory } from "./product.enum";
 import { ProductModelInterface } from "./product.interface";
 
@@ -22,6 +22,11 @@ const productSchema = new Schema<ProductModelInterface>(
       type: Number,
       required: true,
       default: 0,
+    },
+    threshold: {
+      type: Number,
+      required: true,
+      default: 3,
     },
   },
   { timestamps: true },

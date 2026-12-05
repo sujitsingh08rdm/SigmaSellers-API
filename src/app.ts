@@ -37,6 +37,9 @@ app.get("/health", (_req: Request, res: Response) =>
 app.use("/auth", AuthRouter);
 app.use("/product", ProductRouter);
 
+// Image route
+app.use("/images", express.static("uploads"));
+
 /* ------Routes------- */
 
 const startServer = async () => {
