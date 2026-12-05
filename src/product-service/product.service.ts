@@ -1,10 +1,13 @@
-import { ProductDto } from "./product.dto";
+import { ProductDto, UpdateProductDto } from "./product.dto";
 import { ProductQueryInterface } from "./product.interface";
+import fs from "fs/promises";
+import path from "path";
 import Product from "./product.model";
 
 export const createProduct = async (userId: string, body: ProductDto) => {
   try {
     body.owner = userId;
+
     const product = await Product.create(body);
     return { product, message: "product created Successfully" };
   } catch (error) {
@@ -115,6 +118,94 @@ export const searchProductByKeyword = async (keyword: string) => {
     });
 
     return { products, message: "Searched products Successfully" };
+  } catch (error) {
+    if (error instanceof Error) {
+      console.log(error.message);
+      throw error;
+    }
+  }
+};
+
+const MAX_IMAGES = 4;
+const UPLOAD_DIR = path.join(process.cwd(), "uploads"); // adjust to your multer destination
+
+export const updateProduct = async (
+  userId: string,
+  productId: string,
+  body: UpdateProductDto,
+  uploadedFiles: string[],
+) => {
+  try {
+    const { existingImages, newImageSlots, ...fields } = body;
+
+    // only the owner can edit
+    const product = await Product.findOne({ _id: productId, owner: userId });
+    if (!product) throw new Error("Product not found or access denied");
+
+    const kept: (string | null)[] = existingImages
+      ? JSON.parse(existingImages)
+      : [];
+    const slotsForNew: number[] = newImageSlots
+      ? JSON.parse(newImageSlots)
+      : [];
+
+    // 1. start with kept images (only trust names that really belong to this product)
+    const slots: (string | null)[] = Array(MAX_IMAGES).fill(null);
+    kept.slice(0, MAX_IMAGES).forEach((img, i) => {
+      if (img && product.images.includes(img)) slots[i] = img;
+    });
+
+    // 2. place new uploads into their slots
+    uploadedFiles.forEach((filename, i) => {
+      const slot = slotsForNew[i];
+      if (Number.isInteger(slot) && slot >= 0 && slot < MAX_IMAGES) {
+        slots[slot] = filename;
+      }
+    });
+
+    const finalImages = slots.filter((s): s is string => !!s);
+    if (finalImages.length === 0) {
+      throw new Error("Product must have at least one image");
+    }
+
+    // 3. images that were replaced/removed
+    const removed = product.images.filter((img) => !finalImages.includes(img));
+
+    product.set({ ...fields, images: finalImages });
+    await product.save();
+
+    // 4. delete old files from disk only after DB save succeeded
+    await Promise.all(
+      removed.map((img) =>
+        fs.unlink(path.join(UPLOAD_DIR, img)).catch(() => {}),
+      ),
+    );
+
+    return { product, message: "product updated Successfully" };
+  } catch (error) {
+    if (error instanceof Error) {
+      console.log(error.message);
+      throw error;
+    }
+  }
+};
+
+export const updateProductStock = async (productId: string, body: any) => {
+  try {
+    await Product.findByIdAndUpdate({ _id: productId }, body);
+    return { message: "product updated successfully" };
+  } catch (error) {
+    if (error instanceof Error) {
+      console.log(error.message);
+      throw error;
+    }
+  }
+};
+
+export const deleteProduct = async (productId: string) => {
+  try {
+    await Product.findByIdAndDelete({ _id: productId });
+    return { message: "Product Delete Successfully" };
   } catch (error) {
     if (error instanceof Error) {
       console.log(error.message);

@@ -5,6 +5,7 @@ export interface AuthModelInterface extends Document {
   name: string;
   email: string;
   password: string;
+  role?: string;
   refreshToken: string | null;
   refreshTokenExpiresAt: Date | null;
 }
@@ -13,6 +14,7 @@ export interface SessionPayloadInterface {
   id: Types.ObjectId;
   name: string;
   email: string;
+  role: string | undefined;
 }
 
 export interface SessionRequest extends Request {

@@ -10,6 +10,7 @@ export interface ProductModelInterface extends Document {
   discount?: number;
   category: ProductCategory;
   stocks?: number;
+  threshold?: number;
 }
 
 export interface ProductQueryInterface {
