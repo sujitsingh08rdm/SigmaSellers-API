@@ -33,7 +33,7 @@ const clearAuthCookies = (res: Response) => {
 
 export const signup = async (req: Request, res: Response) => {
   try {
-    const result = await authService.signup(req.body);
+    await authService.signup(req.body);
     res.status(201).json({ message: "Signup successful", success: true });
   } catch (error) {
     const message =
@@ -56,16 +56,52 @@ export const login = async (req: Request, res: Response) => {
   }
 };
 
-export const getSession = (req: Request, res: Response) => {
+export const updateProfile = async (req: SessionRequest, res: Response) => {
   try {
-    const token = req.cookies?.accessToken;
-    if (!token) {
+    if (!req.session?.id) {
       res.status(401).json({ message: "Unauthenticated" });
       return;
     }
-    res.json(authService.getUserFromAccessToken(token));
-  } catch {
-    res.status(401).json({ message: "Access token is invalid or expired" });
+
+    const user = await authService.updateProfile(
+      req.session.id.toString(),
+      req.body,
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      user,
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Unable to update profile";
+
+    res.status(message === "User not found" ? 404 : 400).json({
+      success: false,
+      message,
+    });
+  }
+};
+
+export const getSession = async (req: SessionRequest, res: Response) => {
+  try {
+    if (!req.session?.id) {
+      res.status(401).json({ message: "Unauthenticated" });
+      return;
+    }
+
+    const user = await authService.getUserProfile(req.session.id.toString());
+
+    res.status(200).json({
+      success: true,
+      user,
+    });
+  } catch (error) {
+    res.status(401).json({
+      success: false,
+      message: "Unable to retrieve session",
+    });
   }
 };
 
@@ -100,4 +136,29 @@ export const authHealth = (req: Request, res: Response) => {
     service: "Auth",
     timestamp: new Date().toISOString(),
   });
+};
+
+export const getAllUser = async (req: SessionRequest, res: Response) => {
+  try {
+    const userId = req.session?.id;
+    if (!userId) {
+      res.status(401).json({ message: "Unauthorized", success: false });
+      return;
+    }
+    const role = req.session?.role;
+    if (!role) {
+      res.status(401).json({ message: "Unauthorized", success: false });
+      return;
+    }
+    const users = await authService.getAllUser();
+    res.status(200).json({
+      success: true,
+      users,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Unable to retrieve session",
+    });
+  }
 };

@@ -9,7 +9,7 @@ export const createProduct = async (req: SessionRequest, res: Response) => {
       res.status(401).json({ message: "Unauthorized", success: false });
       return;
     }
-    console.log(req.files);
+
     if (!Array.isArray(req.files) || req.files.length === 0) {
       res
         .status(400)

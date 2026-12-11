@@ -3,7 +3,11 @@ import jwt from "jsonwebtoken";
 import { randomUUID } from "crypto";
 import AuthModel from "./auth.model";
 import type { LoginDto, SignupDto } from "./auth.dto";
-import type { SessionPayloadInterface } from "./auth.interface";
+import type {
+  SessionPayloadInterface,
+  UserResponseInterface,
+} from "./auth.interface";
+import type { UpdateProfileDto } from "./auth.dto";
 
 const ACCESS_TOKEN_SECONDS = 15 * 60;
 const REFRESH_TOKEN_MILLISECONDS = 7 * 24 * 60 * 60 * 1000;
@@ -32,12 +36,29 @@ const toSession = (
   role: user.role,
 });
 
+const toUserResponse = (
+  user: InstanceType<typeof AuthModel>,
+): UserResponseInterface => ({
+  id: user._id.toString(),
+  name: user.name,
+  email: user.email,
+  role: user.role || "user",
+  contactNo: user.contactNo || "",
+  address: {
+    street: user.address?.street || "",
+    city: user.address?.city || "",
+    state: user.address?.state || "",
+    country: user.address?.country || "",
+    pincode: String(user.address?.pincode || ""),
+  },
+});
+
 export const signup = async (body: SignupDto) => {
   const existingUser = await AuthModel.findOne({ email: body.email });
   if (existingUser) {
     throw new Error("An account with this email already exists");
   }
-
+  body.role = "user";
   await AuthModel.create(body);
   return { message: "Account created successfully" };
 };
@@ -66,9 +87,14 @@ const issueTokens = async (user: InstanceType<typeof AuthModel>) => {
   user.refreshTokenExpiresAt = new Date(
     Date.now() + REFRESH_TOKEN_MILLISECONDS,
   );
+
   await user.save();
 
-  return { accessToken, refreshToken, user: toSession(user) };
+  return {
+    accessToken,
+    refreshToken,
+    user: toUserResponse(user),
+  };
 };
 
 export const findUserByRefreshToken = async (refreshToken: string) => {
@@ -96,6 +122,45 @@ export const getUserFromAccessToken = (token: string) => {
     email: String(payload.email),
     role: String(payload.role),
   };
+};
+
+export const updateProfile = async (userId: string, body: UpdateProfileDto) => {
+  const user = await AuthModel.findByIdAndUpdate(
+    userId,
+    {
+      $set: {
+        contactNo: body.contactNo,
+        address: body.address,
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    },
+  );
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  return toUserResponse(user);
+};
+
+export const getUserProfile = async (userId: string) => {
+  const user = await AuthModel.findById(userId);
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  return toUserResponse(user);
+};
+
+export const getAllUser = async () => {
+  const users = await AuthModel.find({ role: "user" })
+    .select("-password -refreshToken -refreshTokenExpiresAt")
+    .sort({ createdAt: -1 });
+  return users;
 };
 
 export const getRefreshTokenMilliseconds = () => REFRESH_TOKEN_MILLISECONDS;
