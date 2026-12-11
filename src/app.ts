@@ -8,6 +8,9 @@ import cookieParser from "cookie-parser";
 import morgan from "morgan";
 import AuthRouter from "./auth-service/auth.router";
 import ProductRouter from "./product-service/product.route";
+import CartRouter from "./cart-service/cart.router";
+import OrderRouter from "./order-service/order.route";
+import PaymentRouter from "./payment-service/payment.route";
 
 const app = express();
 
@@ -34,8 +37,12 @@ app.get("/health", (_req: Request, res: Response) =>
     timestamp: new Date().toISOString(),
   }),
 );
+
 app.use("/auth", AuthRouter);
 app.use("/product", ProductRouter);
+app.use("/cart", CartRouter);
+app.use("/order", OrderRouter);
+app.use("/payment", PaymentRouter);
 
 // Image route
 app.use("/images", express.static("uploads"));
