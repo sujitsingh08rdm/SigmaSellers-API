@@ -192,7 +192,14 @@ export const updateProduct = async (
 
 export const updateProductStock = async (productId: string, body: any) => {
   try {
-    await Product.findByIdAndUpdate({ _id: productId }, body);
+    console.log("update product called");
+    console.log(body);
+
+    const data = await Product.findByIdAndUpdate({ _id: productId }, body, {
+      new: true,
+    });
+    console.log(data);
+
     return { message: "product updated successfully" };
   } catch (error) {
     if (error instanceof Error) {

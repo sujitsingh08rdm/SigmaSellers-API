@@ -40,11 +40,7 @@ export const deleteCart = async (cartId: string) => {
 
 export const clearUserCart = async (userId: string) => {
   try {
-    console.log(userId, "user");
     const data = await Cart.deleteMany({ user: userId });
-    console.log(data);
-
-    console.log("cart deltet");
     return { message: "User cart cleared" };
   } catch (error) {}
 };

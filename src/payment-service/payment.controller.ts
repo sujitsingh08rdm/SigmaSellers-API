@@ -8,6 +8,7 @@ import moment from "moment";
 import path from "path";
 import { clearUserCart } from "../cart-service/cart.service";
 import Payment from "./payment.model";
+import { updateProductStock } from "../product-service/product.service";
 const root = process.cwd();
 
 const createLog = (error: any) => {
@@ -113,10 +114,10 @@ export const createRazorpayOrderWebhook = async (
       return;
     }
 
+    writeFileSync("test.json", JSON.stringify(body, null, 2));
+
     if (body.event === "payment.authorized" && process.env.NODE_ENV === "dev") {
       try {
-        console.log("wh dev reached");
-
         const user = body.payload.payment.entity.notes.user;
         const grossTotal = body.payload.payment.entity.amount / 100;
         const orderPayload = JSON.parse(
@@ -126,6 +127,22 @@ export const createRazorpayOrderWebhook = async (
 
         if (await Payment.exists({ paymentId })) {
           res.status(200).json({ success: true });
+          return;
+        }
+
+        const purchasedProducts = orderPayload.products;
+        const qtn = orderPayload.quantities;
+        const stk = orderPayload.stocks;
+
+        const isOutOfStock = qtn.some(
+          (quantity: number, index: number) => quantity > stk[index],
+        );
+
+        if (isOutOfStock) {
+          res.status(400).json({
+            message: "Failed to Create Order, Quantity is more then stocks",
+            success: false,
+          });
           return;
         }
 
@@ -157,6 +174,12 @@ export const createRazorpayOrderWebhook = async (
           method,
         };
 
+        for (let i = 0; i < qtn.length; i++) {
+          const left = stk[i] - qtn[i];
+          const productId = purchasedProducts[i];
+          await updateProductStock(productId, { stocks: left });
+        }
+
         await paymentService.createPayment(paymentPayload);
 
         await clearUserCart(user);
@@ -168,8 +191,6 @@ export const createRazorpayOrderWebhook = async (
 
     if (body.event === "payment.captured") {
       try {
-        console.log("wh  reached");
-
         const user = body.payload.payment.entity.notes.user;
         const grossTotal = body.payload.payment.entity.amount / 100;
         const orderPayload = JSON.parse(
@@ -193,7 +214,6 @@ export const createRazorpayOrderWebhook = async (
             .json({ message: "Failed to Create Order", success: false });
           return;
         }
-        console.log(order);
 
         const paymentPayload = {
           order: order._id,
@@ -212,7 +232,6 @@ export const createRazorpayOrderWebhook = async (
     }
 
     if (body.event === "payment.failed") {
-      // createLog(error);
       console.log("Payment failed");
     }
 

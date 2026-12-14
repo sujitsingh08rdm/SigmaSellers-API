@@ -3,7 +3,7 @@ import Order from "./order.model";
 export const createOrder = async (payload: any) => {
   try {
     const order = await Order.create(payload);
-    console.log(order);
+    
 
     return { order, message: "order added Successfully" };
   } catch (error) {

@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { Response } from "express";
 import * as orderService from "./order.service";
 import { SessionRequest } from "../auth-service/auth.interface";
 
