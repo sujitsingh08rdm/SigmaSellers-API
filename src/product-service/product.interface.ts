@@ -11,6 +11,7 @@ export interface ProductModelInterface extends Document {
   category: ProductCategory;
   stocks?: number;
   threshold?: number;
+  vector: number[];
 }
 
 export interface ProductQueryInterface {

@@ -8,9 +8,9 @@
   "payload": {
     "payment": {
       "entity": {
-        "id": "pay_UBrLg9TGzfzd1h",
+        "id": "pay_UBvvaE5L9vibk8",
         "entity": "payment",
-        "amount": 825566,
+        "amount": 1029390,
         "currency": "INR",
         "status": "authorized",
         "order_id": null,
@@ -22,15 +22,15 @@
         "captured": false,
         "description": "Bulk Order",
         "card_id": null,
-        "bank": "BARB_R",
+        "bank": "CNRB",
         "wallet": null,
         "vpa": null,
-        "email": "void@razorpay.com",
+        "email": "sujit@email.com",
         "contact": "+917908928105",
         "notes": {
-          "name": "himanshu",
-          "user": "6b114d05e39460168f20ff50",
-          "orders": "{\"products\":[\"6b1fa77a2539bae5ea9dcab2\",\"6b1ad664fdf60ac5347fe038\",\"6b1421ad01948f933e06da7d\"],\"prices\":[1999,3313,3688],\"discounts\":[54,12,30],\"quantities\":[3,1,1],\"stocks\":[11,1,45]}"
+          "name": "sujit",
+          "user": "6b1fe4ebb6fc165e020a801a",
+          "orders": "{\"products\":[\"6b1fe629b6fc165e020a801d\",\"6b1fe5ebb6fc165e020a801c\"],\"prices\":[5011,1543],\"discounts\":[50,10],\"quantities\":[3,2],\"stocks\":[41,4]}"
         },
         "fee": null,
         "tax": null,
@@ -40,11 +40,11 @@
         "error_step": null,
         "error_reason": null,
         "acquirer_data": {
-          "bank_transaction_id": "5419200"
+          "bank_transaction_id": "2800138"
         },
-        "created_at": 1797236614
+        "created_at": 1797252740
       }
     }
   },
-  "created_at": 1797236617
+  "created_at": 1797252762
 }

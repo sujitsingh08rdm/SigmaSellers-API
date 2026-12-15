@@ -110,6 +110,19 @@ export const searchProductByKeyword = async (
   }
 };
 
+export const searchProducts = async (req: Request, res: Response) => {
+  try {
+    const keyword = req.query.keyword as string;
+
+    const result = await productService.searchProducts(keyword);
+    res.status(200).json({ ...result, success: true });
+  } catch (error) {
+    if (error instanceof Error) {
+      res.status(500).json({ message: error.message, success: false });
+    }
+  }
+};
+
 export const updateProduct = async (req: SessionRequest, res: Response) => {
   try {
     const userId = req.session?.id;
