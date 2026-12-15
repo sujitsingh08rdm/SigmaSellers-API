@@ -8,8 +8,7 @@ import bcrypt from "bcrypt";
 const log = console.log;
 
 // const MONGO_URI = "mongodb://127.0.0.1:27017";
-const MONGO_URI =
-  "mongodb+srv://sujitsingh08rdm_db_user:VyviGNwEIGzrc8i5@cluster0.md9rk9b.mongodb.net";
+const MONGO_URI = process.env.DB_URL;
 const client = new MongoClient(MONGO_URI);
 
 const connectDB = async () => {
