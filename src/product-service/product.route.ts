@@ -7,6 +7,7 @@ import {
   getOwnerProducts,
   productHealth,
   searchProductByKeyword,
+  searchProducts,
   updateProduct,
   updateProductStock,
 } from "./product.controller";
@@ -27,6 +28,7 @@ ProductRouter.get("/health", productHealth);
 ProductRouter.get("/all", getAllProducts);
 ProductRouter.get("/owner", authMiddleware, getOwnerProducts);
 ProductRouter.get("/search", searchProductByKeyword);
+ProductRouter.get("/ai-search", authMiddleware, searchProducts);
 ProductRouter.post(
   "/create",
   authMiddleware,
@@ -34,7 +36,7 @@ ProductRouter.post(
   DtoMiddleware(createProductDtoSchema),
   createProduct,
 );
-ProductRouter.get("/:productId", findProductById);
+ProductRouter.get("/search/:productId", findProductById);
 ProductRouter.put(
   "/:productId",
   authMiddleware,

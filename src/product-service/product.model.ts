@@ -1,6 +1,7 @@
 import { model, Schema } from "mongoose";
 import { ProductCategory } from "./product.enum";
 import { ProductModelInterface } from "./product.interface";
+import { generateVector } from "../ai-service/ai.service";
 
 const productSchema = new Schema<ProductModelInterface>(
   {
@@ -28,9 +29,21 @@ const productSchema = new Schema<ProductModelInterface>(
       required: true,
       default: 3,
     },
+    vector: {
+      type: [Number],
+    },
   },
   { timestamps: true },
 );
+
+productSchema.pre("save", async function () {
+  const data = `
+    Product: ${this.name}
+    Description : ${this.description}
+    Category : ${this.category}
+    `;
+  this.vector = await generateVector(data);
+});
 
 const Product = model<ProductModelInterface>("Product", productSchema);
 export default Product;
